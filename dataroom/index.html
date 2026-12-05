@@ -9,23 +9,23 @@
 <style>
 /* The lock in front of the data room. The room is stored encrypted (room.bin);
    the password decrypts it in this browser and the room replaces this page. */
-:root{--bone:#EFE5D7;--paper:#F7F1E8;--mist:#D6CCBE;--carbon:#171514;--red:#B34F3C}
+:root{--canvas:#ECEFF1;--surface:#F2F5F6;--border:#D2D7D9;--text:#25272B;--dim:#636A70;--cut-line:#B05130;--distance:#3F6763;--error:#B03A2A}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bone);color:var(--carbon);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;min-height:100%;background:var(--canvas);color:var(--text);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 main{min-height:100vh;display:grid;place-items:center;padding:24px}
-.card{width:100%;max-width:400px;background:var(--paper);border:1px solid var(--mist);border-radius:16px;padding:32px 28px}
+.card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 28px}
 .cp-logotype{display:inline-flex;align-items:baseline;font-weight:900;letter-spacing:-0.04em;line-height:1;font-size:30px}
 .cp-logotype .t-wrap{position:relative;display:inline-block}
-.cp-logotype .t-wrap::after{content:'';position:absolute;left:0.06em;top:-0.15em;bottom:-0.08em;width:0.06em;min-width:2px;background:var(--red);border-radius:2px}
+.cp-logotype .t-wrap::after{content:'';position:absolute;left:0.06em;top:-0.15em;bottom:-0.08em;width:0.06em;min-width:2px;background:var(--cut-line);border-radius:2px}
 h1{font-size:20px;line-height:1.25;margin:22px 0 4px}
-p{margin:0;color:#5b534c;font-size:15px}
+p{margin:0;color:var(--dim);font-size:15px}
 label{display:block;font-weight:600;font-size:14px;margin:22px 0 6px}
-input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--mist);border-radius:10px;background:#fff;color:var(--carbon)}
-input:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:var(--carbon);color:var(--paper);cursor:pointer;min-height:46px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text)}
+input:focus,button:focus-visible{outline:2px solid var(--distance);outline-offset:2px}
+button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#26282B;color:#F2F3F1;cursor:pointer;min-height:46px}
 button:disabled{opacity:.6;cursor:wait}
 #msg{min-height:22px;margin-top:12px;font-size:14px}
-#msg.err{color:var(--red)}
+#msg.err{color:var(--error)}
 </style>
 </head>
 <body>
