@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cutpoint UK Ltd · Data room</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+/* The lock in front of the data room. The room is stored encrypted (room.bin);
+   the password decrypts it in this browser and the room replaces this page. */
+:root{--bone:#EFE5D7;--paper:#F7F1E8;--mist:#D6CCBE;--carbon:#171514;--red:#B34F3C}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bone);color:var(--carbon);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:400px;background:var(--paper);border:1px solid var(--mist);border-radius:16px;padding:32px 28px}
+.cp-logotype{display:inline-flex;align-items:baseline;font-weight:900;letter-spacing:-0.04em;line-height:1;font-size:30px}
+.cp-logotype .t-wrap{position:relative;display:inline-block}
+.cp-logotype .t-wrap::after{content:'';position:absolute;left:0.06em;top:-0.15em;bottom:-0.08em;width:0.06em;min-width:2px;background:var(--red);border-radius:2px}
+h1{font-size:20px;line-height:1.25;margin:22px 0 4px}
+p{margin:0;color:#5b534c;font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:22px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--mist);border-radius:10px;background:#fff;color:var(--carbon)}
+input:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:var(--carbon);color:var(--paper);cursor:pointer;min-height:46px}
+button:disabled{opacity:.6;cursor:wait}
+#msg{min-height:22px;margin-top:12px;font-size:14px}
+#msg.err{color:var(--red)}
+</style>
+</head>
+<body>
+<main><form class="card" id="f">
+  <span class="cp-logotype">Cutpoin<span class="t-wrap">t</span></span>
+  <h1>Data room for Comay Net Ltd</h1>
+  <p>Confidential. Enter the password you received from Shir Comay.</p>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+  <button id="go">Open the room</button>
+  <div id="msg" role="status"></div>
+</form></main>
+<script>
+{
+const ITER=600000, $=id=>document.getElementById(id);
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();const msg=$("msg");msg.className="";msg.textContent="Opening the room…";$("go").disabled=true;
+  try{
+    const res=await fetch("/dataroom/room.bin",{cache:"no-cache"});
+    if(!res.ok)throw new Error("fetch "+res.status);
+    const buf=new Uint8Array(await res.arrayBuffer());
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode($("pw").value),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:buf.slice(0,16),iterations:ITER,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    let plain;
+    try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(16,28)},key,buf.slice(28))}
+    catch(_){msg.className="err";msg.textContent="Wrong password. Try again.";$("go").disabled=false;$("pw").select();return}
+    const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    document.open();document.write(html);document.close();
+  }catch(err){msg.className="err";msg.textContent="The room could not open. Check your connection and try again.";$("go").disabled=false}
+});
+}
+</script>
+</body>
+</html>
