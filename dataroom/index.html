@@ -24,6 +24,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid 
 input:focus,button:focus-visible{outline:2px solid var(--distance);outline-offset:2px}
 button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#26282B;color:#F2F3F1;cursor:pointer;min-height:46px}
 button:disabled{opacity:.6;cursor:wait}
+.keep{display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0 0}.keep input{width:auto;margin:0}
 #msg{min-height:22px;margin-top:12px;font-size:14px}
 #msg.err{color:var(--error)}
 </style>
@@ -35,29 +36,35 @@ button:disabled{opacity:.6;cursor:wait}
   <p>Confidential. Enter the password you received from Shir Comay.</p>
   <label for="pw">Password</label>
   <input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+  <label class="keep"><input id="keep" type="checkbox" checked> Remember me on this device</label>
   <button id="go">Open the room</button>
   <div id="msg" role="status"></div>
 </form></main>
 <script>
 {
 const ITER=600000, $=id=>document.getElementById(id);
-$("f").addEventListener("submit",async e=>{
-  e.preventDefault();const msg=$("msg");msg.className="";msg.textContent="Opening the room…";$("go").disabled=true;
+const KEY="cutpoint-dataroom-pw";
+// The password is kept in this browser only (localStorage), on a device the reader chose to trust.
+async function unlock(pw){
+  const msg=$("msg");msg.className="";msg.textContent="Opening the room…";$("go").disabled=true;
   try{
     const res=await fetch("/dataroom/room.bin",{cache:"no-cache"});
     if(!res.ok)throw new Error("fetch "+res.status);
     const buf=new Uint8Array(await res.arrayBuffer());
-    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode($("pw").value),"PBKDF2",false,["deriveKey"]);
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
     const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:buf.slice(0,16),iterations:ITER,hash:"SHA-256"},
       base,{name:"AES-GCM",length:256},false,["decrypt"]);
     let plain;
     try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(16,28)},key,buf.slice(28))}
-    catch(_){msg.className="err";msg.textContent="Wrong password. Try again.";$("go").disabled=false;$("pw").select();return}
+    catch(_){localStorage.removeItem(KEY);msg.className="err";msg.textContent="Wrong password. Try again.";$("go").disabled=false;$("pw").select();return}
+    if($("keep").checked)localStorage.setItem(KEY,pw);else localStorage.removeItem(KEY);
     const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     document.open();document.write(html);document.close();
   }catch(err){msg.className="err";msg.textContent="The room could not open. Check your connection and try again.";$("go").disabled=false}
-});
 }
-</script>
+$("f").addEventListener("submit",e=>{e.preventDefault();unlock($("pw").value)});
+const saved=localStorage.getItem(KEY);
+if(saved)unlock(saved);
+}</script>
 </body>
 </html>
