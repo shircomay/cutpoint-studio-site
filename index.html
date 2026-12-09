@@ -794,9 +794,7 @@
         <a href="mailto:shir@cutpoint.studio" class="mail">shir@cutpoint.studio →</a>
       </div>
       <div>
-        <form class="form-card" id="signup-form" name="cutpoint-signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-          <input type="hidden" name="form-name" value="cutpoint-signup">
-          <p class="hidden-field" style="display:none;"><label>Don't fill this out if you're human: <input name="bot-field"></label></p>
+        <form class="form-card" id="signup-form" name="cutpoint-signup" novalidate>
           <div class="form-label"><span class="marker">●</span> Join the list</div>
           <div class="form-row">
             <div class="input-group">
@@ -824,11 +822,11 @@
             </div>
             <button type="submit" class="form-submit">Join the list →</button>
           </div>
-          <div class="form-fine">No spam. We'll reach out when there's something real to show you. Unsubscribe any time.</div>
+          <div class="form-fine">Opens an email to us with your details. No spam. Unsubscribe any time.</div>
         </form>
         <div class="form-success" id="signup-success">
-          <div class="icon">✓ on the list</div>
-          <p>Thanks, you're on the list. We'll be in touch when there's something real to show you.</p>
+          <div class="icon">✓ almost there</div>
+          <p>Your email app opened with your details. Send that email and you're on the list. We'll be in touch when there's something real to show you.</p>
         </div>
       </div>
     </div>
@@ -904,25 +902,12 @@
     const submitLabel = submit.textContent;
     submit.disabled = true; submit.textContent = 'Adding you…';
     const payload = { email: email, name: form.name.value.trim(), role: form.role.value };
-    const body = new URLSearchParams(Object.assign({ 'form-name': 'cutpoint-signup' }, payload)).toString();
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body
-    })
-    .then((res) => {
-      if (res.ok) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, payload, { ts: Date.now() }))); } catch (err) {}
-        showSuccess();
-      } else {
-        submit.disabled = false; submit.textContent = submitLabel;
-        alert('Something went wrong. Please try again.');
-      }
-    })
-    .catch(() => {
-      submit.disabled = false; submit.textContent = submitLabel;
-      alert('Connection error. Please try again.');
-    });
+    // GitHub Pages has no form service: the visitor's email app sends the sign-up to Shir.
+    const lines = ['Please add me to the Cutpoint list.', '', 'Name: ' + payload.name, 'Email: ' + email, 'Role: ' + payload.role];
+    location.href = 'mailto:shir@cutpoint.studio?subject=' + encodeURIComponent('Join the Cutpoint list') + '&body=' + encodeURIComponent(lines.join('\n'));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, payload, { ts: Date.now() }))); } catch (err) {}
+    submit.disabled = false; submit.textContent = submitLabel;
+    showSuccess();
   });
 </script>
 
