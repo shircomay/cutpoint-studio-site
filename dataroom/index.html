@@ -40,6 +40,8 @@ button:disabled{opacity:.6;cursor:wait}
   <button id="go">Open the room</button>
   <div id="msg" role="status"></div>
 </form></main>
+<!-- Registers the data room's question form with Netlify Forms; the room (encrypted) posts to it. -->
+<form name="dataroom-question" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><textarea name="question"></textarea><input name="bot-field"></form>
 <script>
 {
 const ITER=600000, $=id=>document.getElementById(id);
